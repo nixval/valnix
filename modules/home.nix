@@ -27,10 +27,10 @@
     tldr
     # fastfetch # Optional: System info tool often used with Hyprland
   ];
-  nixCats = {
-    enable = true;
-    packagesNames = [ "nixCats" ];
-  };
+  # nixCats = {
+  #   enable = true;
+  #   packageNames = [ "nixCats" ];
+  # };
   # ---------------------------------------------------------------------------
   # FLATPAK CONFIGURATION
   # ---------------------------------------------------------------------------
