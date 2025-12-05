@@ -19,9 +19,12 @@
       url = "github:notashelf/nvf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
+    nixCats.url = "github:BirdeeHub/nixCats-nvim";
   };
 
-  outputs = { self, nixpkgs, home-manager, ... } @ inputs:
+  outputs = { self, nixpkgs, home-manager, nix-flatpak, nixpkgs-stable, ... } @ inputs:
     let
       # Define system architecture
       system = "x86_64-linux";
@@ -64,6 +67,7 @@
           modules = [
             # Point this to your actual home.nix file location
             ./modules/home.nix 
+            nix-flatpak.homeManagerModules.nix-flatpak
           ];
         };
       };
