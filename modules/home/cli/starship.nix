@@ -162,8 +162,6 @@
 
 git_status = {
         style = "bold";
-        # PERBAIKAN: Gunakan "\\" agar tercetak "\" di config akhir
-        # Format asli: ([\[ $all_status$ahead_behind \]]($style) )
         format = "([ \\[ $all_status$ahead_behind \\] ]($style) )";
         
         conflicted = "[ ](red)";

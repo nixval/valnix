@@ -3,14 +3,13 @@
 {
   # -- Modular Imports --
   imports = [
-    ./modules/home/bat.nix
-    ./modules/home/fish.nix
-    ./modules/home/fzf.nix
-    # ./modules/home/git.nix
-    ./modules/home/nvf
-    ./modules/home/starship.nix
-    ./modules/home/tmux.nix
-    ./modules/home/yazi.nix
+    ./home/cli/bat.nix
+    ./home/cli/fish.nix
+    ./home/cli/fzf.nix
+    ./home/cli/starship.nix
+    ./home/cli/tmux.nix
+    ./home/cli/yazi.nix
+    ./home/nvf
   ];
 
   # -- User Metadata --
