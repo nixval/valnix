@@ -12,66 +12,58 @@ in {
       luaPath = ./lua; # Folder lua ada di sebelah file ini
 
       # Dependensi Runtime (LSP, Formatter, ripgrep, dll)
-      categoryDefinitions.replace = ({ pkgs, settings, categories, extra, name, mkPlugin, ... }@packageDef: {
-        lspsAndRuntimeDeps = {
-          general = with pkgs; [
-            # Tools wajib Kickstart
-            ripgrep
-            fd
-            curl
-            git
-            
-            # LSP Dasar (Contoh: Lua & Nix)
-            lua-language-server
-            nixd
-            stylua
-          ];
-        };
+        categoryDefinitions.replace = ({ pkgs, settings, categories, extra, name, mkNvimPlugin, ... }@packageDef: {
+          
+          # 1. IMPORTANT: Point to your Lua directory
+          lspsAndRuntimeDeps = {
+            general = [
+              # Link the 'lua' folder we created to the Neovim runtime
+              (pkgs.callPackage ({ runCommand, ... }:
+                runCommand "liyan-lua-config" { } ''
+                  mkdir -p $out/lua
+                  cp -r ${./../../lua}/* $out/lua/
+                '') { })
+            ];
+          };
 
-        # Plugin yang diload saat startup
-        startupPlugins = {
-          general = with pkgs.vimPlugins; [
-            # --- Package Manager Bridge ---
-            lze
-            
-            # --- Theme ---
-            tokyonight-nvim 
-            
-            # --- Core Kickstart Plugins ---
-            telescope-nvim
-            telescope-fzf-native-nvim
-            plenary-nvim
-            nvim-treesitter.withAllGrammars
-            
-            # --- UI ---
-            lualine-nvim
-            gitsigns-nvim
-            which-key-nvim
-            web-devicons
-            
-            # --- LSP & Autocomplete ---
-            nvim-lspconfig
-            fidget-nvim
-            blink-cmp # Kita pakai blink (lebih cepat) ganti cmp biasa, atau cmp biasa juga boleh
-            lazydev-nvim
-            friendly-snippets
-            
-            # --- Autoformat ---
-            conform-nvim
-            
-            # --- Mini ---
-            mini-nvim
-          ];
-        };
+          # 2. Your Startup Settings
+          startupPlugins = {
+             # This loads your init.lua automatically
+            general = [
+              (pkgs.vimUtils.buildVimPlugin {
+                name = "liyan-config";
+                src = ./../../lua; # Needs to match your directory structure relative to this nix file
+              })
+            ];
+          };
+
+          # 3. Your Plugins (Ensure these are listed here)
+          optionalPlugins = {
+            general = with pkgs.vimPlugins; [
+              # Core
+              plenary-nvim
+              telescope-nvim
+              telescope-fzf-native-nvim
+              nvim-treesitter.withAllGrammars
+              
+              # LSP & Completion
+              nvim-lspconfig
+              blink-cmp
+              # dependencies for snippets if needed
+              luasnip 
+              friendly-snippets
+            ];
+          };
       });
 
       # Definisi Paket
       packageDefinitions.replace = {
-        myKickstart = {pkgs, name, ... }: {
+        nixCats = {pkgs, name, ... }: {
           settings = {
             wrapRc = true;
             aliases = [ "vim" "nvim" ]; # Alias command
-            neovim-unwrapped = inputs.nixpkgs.legacyPackages.${pkgs.system}.neovim;
+            neovim-unwrapped = pkgs.neovim-unwrapped;
+            # neovim-unwrapped = inputs.nixpkgs.legacyPackages.${pkgs.system}.neovim;
           };
           categories = {
             general = true;

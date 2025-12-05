@@ -6,7 +6,7 @@
     fzf             # A command-line fuzzy finder
     zoxide          # A smarter cd command
     starship
-    neovim
+    # neovim
 
     # -- System Info --
     fastfetch       # Like neofetch, but much faster because it's written in C
