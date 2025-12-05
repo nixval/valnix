@@ -34,7 +34,54 @@
   #   # unless you source it or manage lua config here. 
   #   # For now, we just install the binary with sensible defaults.
   # };
+  programs.fish = {
+    enable = true;
 
+    # Aliases: Portable shortcuts
+    shellAliases = {
+      ls = "eza --icons";
+      ll = "eza -l --icons --git -a";
+      cat = "bat";
+      grep = "rg";
+      
+      # Safer update command
+      # You can add: "hm-switch" = "nix run home-manager/master -- switch --flake .#liyan";
+    };
+
+    # Logic meant for interactive sessions only
+    # Avoid putting heavy GUI commands here to prevent TTY breakage
+    interactiveShellInit = ''
+      set fish_greeting # Disable greeting message
+      
+      # Bindings or other init logic can go here.
+      # Since we use Home Manager, we don't need 'starship init fish' here manually.
+      # It is handled by the module below.
+    '';
+
+    # Enable plugins managed by Nix
+    plugins = [
+      # Example: fzf-fish integration (optional, safer to use programs.fzf integration first)
+    ];
+  };
+
+  # -- Starship Prompt --
+  programs.starship = {
+    enable = true;
+    
+    # This automatically adds 'starship init fish' to config.fish
+    # in the correct order, preventing syntax errors.
+    enableFishIntegration = true;
+
+    # Configuration written to ~/.config/starship.toml
+    # You can migrate your old TOML content here later.
+    settings = {
+      add_newline = false;
+      # character = {
+      #   success_symbol = "[➜](bold green)";
+      #   error_symbol = "[➜](bold red)";
+      # };
+    };
+  };
   # Tmux - Terminal Multiplexer
   programs.tmux = {
     enable = true;
