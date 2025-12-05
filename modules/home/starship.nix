@@ -1,15 +1,249 @@
-{ pkgs, config, ... }:
+{ pkgs, lib, ... }:
 
 {
   programs.starship = {
     enable = true;
-    enableFishIntegration = true; # Auto-adds init script to fish
-    enableZshIntegration = true;
-  };
+    enableFishIntegration = true;
 
-  # Direct Source Method
-  # Instead of rewriting the config in Nix, we source the TOML file directly.
-  # This preserves your exact formatting, colors, and symbols without parsing errors.
-  # The path '../../starship.toml' refers to the file in the flake root.
-  xdg.configFile."starship.toml".source = ../../starship.toml;
+    # Opsi ini memastikan starship dijalankan di sesi interaktif
+    # Tanpa ini, kadang fish tidak memuat promptnya
+    
+    settings = {
+      "$schema" = "https://starship.rs/config-schema.json";
+      add_newline = true;
+      command_timeout = 3000;
+
+      # ------------------------------------------------------------------------------
+      # LAYOUT DEFINITIONS
+      # ------------------------------------------------------------------------------
+      
+      # Perhatikan penggunaan '' ... '' untuk multi-line string di Nix
+      format = lib.concatStrings [
+        "$username"
+        "$directory"
+        "$git_branch"
+        "$git_state"
+        "$git_metrics"
+        "$git_status"
+        "$line_break"
+        "$nix_shell"
+        "$os"
+        "$character"
+      ];
+
+      right_format = lib.concatStrings [
+        "$cmd_duration"
+        "$package"
+        "$c"
+        "$dart"
+        "$elixir"
+        "$elm"
+        "$golang"
+        "$gradle"
+        "$haskell"
+        "$java"
+        "$julia"
+        "$kotlin"
+        "$lua"
+        "$nim"
+        "$nodejs"
+        "$ocaml"
+        "$perl"
+        "$php"
+        "$python"
+        "$rlang"
+        "$ruby"
+        "$rust"
+        "$scala"
+        "$swift"
+        "$zig"
+        "$docker_context"
+        "$conda"
+        "$aws"
+        "$time"
+      ];
+
+      # ------------------------------------------------------------------------------
+      # MODULES
+      # ------------------------------------------------------------------------------
+
+      os = {
+        disabled = false;
+        style = "bold fg:blue";
+        format = "[$symbol]($style)";
+        symbols = {
+          Alpaquita = " ";
+          Alpine = " ";
+          AlmaLinux = " ";
+          Amazon = " ";
+          Android = " ";
+          Arch = " ";
+          Artix = " ";
+          CentOS = " ";
+          Debian = " ";
+          DragonFly = " ";
+          Emscripten = " ";
+          EndeavourOS = " ";
+          Fedora = " ";
+          FreeBSD = " ";
+          Garuda = "󰛓 ";
+          Gentoo = " ";
+          HardenedBSD = "󰞌 ";
+          Illumos = "󰈸 ";
+          Kali = " ";
+          Linux = " ";
+          Mabox = " ";
+          Macos = " ";
+          Manjaro = " ";
+          Mariner = " ";
+          MidnightBSD = " ";
+          Mint = " ";
+          NetBSD = " ";
+          NixOS = " ";
+          OpenBSD = "󰈺 ";
+          openSUSE = " ";
+          OracleLinux = "󰌷 ";
+          Pop = " ";
+          Raspbian = " ";
+          Redhat = " ";
+          RedHatEnterprise = " ";
+          RockyLinux = " ";
+          Redox = "󰀘 ";
+          Solus = " ";
+          SUSE = " ";
+          Ubuntu = " ";
+          Unknown = " ";
+          Void = " ";
+          Windows = "󰍲 ";
+        };
+      };
+
+      character = {
+        success_symbol = "[  ](bold fg:blue)";
+        error_symbol = "[  ](bold fg:red)";
+        vimcmd_symbol = "[❮](bold fg:green) ";
+      };
+
+      username = {
+        show_always = true;
+        style_user = "bg:blue fg:black bold";
+        style_root = "bg:red fg:black bold";
+        format = "[](bold fg:blue)[$user]($style)[](bold fg:blue) ";
+      };
+
+      hostname = {
+        ssh_only = false;
+        format = "[](bold fg:blue)[@$hostname](bg:blue fg:black bold)[](bold fg:blue) ";
+        disabled = false;
+      };
+
+      directory = {
+        read_only = "  ";
+        style = "bg:green fg:black bold";
+        truncation_length = 3;
+        truncation_symbol = "…/";
+        format = "[](bold fg:green)[󰉋 $path]($style)[](bold fg:green) ";
+        substitutions = {
+          "Desktop" = "  ";
+          "Documents" = "  ";
+          "Downloads" = "  ";
+          "Music" = " 󰎈 ";
+          "Pictures" = "  ";
+          "Videos" = "  ";
+          "GitHub" = " 󰊤 ";
+        };
+      };
+
+      git_branch = {
+        symbol = "";
+        style = "bg:purple fg:black bold";
+        format = "[](bold fg:purple)[$symbol $branch(:$remote_branch)]($style)[](bold fg:purple) ";
+      };
+
+git_status = {
+        style = "bold";
+        # PERBAIKAN: Gunakan "\\" agar tercetak "\" di config akhir
+        # Format asli: ([\[ $all_status$ahead_behind \]]($style) )
+        format = "([ \\[ $all_status$ahead_behind \\] ]($style) )";
+        
+        conflicted = "[ ](red)";
+        ahead = "[ \${count}](yellow)";
+        behind = "[ \${count}](yellow)";
+        diverged = "[󰃻 ](red)";
+        untracked = "[ ](blue)";
+        stashed = "[ ](green)";
+        modified = "[ ](yellow)";
+        staged = "[ ](green)";
+        renamed = "[ ](blue)";
+        deleted = "[ ](red)";
+      };
+
+      git_metrics = {
+        added_style = "bold green";
+        deleted_style = "bold red";
+        disabled = false;
+        format = "([+$added]($added_style) )([-$deleted]($deleted_style) )";
+      };
+
+      git_state = {
+        style = "bg:red fg:black bold";
+        format = "[](bold fg:red)[$state( $progress_current/$progress_total)]($style)[](bold fg:red) ";
+        cherry_pick = " CHERRY-PICK";
+        rebase = " REBASE";
+        merge = " MERGE";
+        bisect = " BISECT";
+        am = " AM";
+        am_or_rebase = " AM/REBASE";
+      };
+
+      cmd_duration = {
+        min_time = 0;
+        format = "[](bold fg:yellow)[󰪢 $duration](bold bg:yellow fg:black)[](bold fg:yellow)";
+      };
+
+      time = {
+        disabled = false;
+        time_format = "%R";
+        format = " [](bold fg:white)[ $time](bg:white fg:black bold)[](bold fg:white)";
+      };
+
+      nix_shell = {
+        symbol = " ";
+        disabled = false;
+        impure_msg = "[impure](bold red)";
+        pure_msg = "[pure](bold green)";
+        unknown_msg = "[unknown shell](bold yellow)";
+        format = "[ \\($state\\)](bold blue) "; # Escaping brackets
+      };
+
+      # -- Programming Languages (Common Pattern) --
+      package = { symbol = "📦 "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol$version]($style)[](bold fg:black) "; };
+      aws = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      c = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      conda = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      dart = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      docker_context = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol$context]($style)[](bold fg:black) "; };
+      elixir = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      elm = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      golang = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      gradle = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      haskell = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      java = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      julia = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      kotlin = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      lua = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      nim = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      nodejs = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      ocaml = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      perl = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      php = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      python = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      rlang = { symbol = "󰟔 "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      ruby = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      rust = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      scala = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      swift = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+      zig = { symbol = " "; style = "bg:black fg:white"; format = "[](bold fg:black)[$symbol($version)]($style)[](bold fg:black) "; };
+    };
+  };
 }

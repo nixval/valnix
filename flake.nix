@@ -15,8 +15,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # -- Optional CLI Tools Sources (Add generic ones here later) --
-    # e.g., nvf, nix-flatpak, etc.
+    nvf = {
+      url = "github:notashelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, ... } @ inputs:
@@ -61,7 +63,7 @@
 
           modules = [
             # Point this to your actual home.nix file location
-            ./home.nix 
+            ./modules/home.nix 
           ];
         };
       };

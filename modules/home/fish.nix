@@ -6,11 +6,11 @@
 
     # Aliases
     shellAliases = {
-      ls = "eza --icons";
-      ll = "eza -l --icons --git -a";
-      cat = "bat";
-      grep = "rg";
-      find = "fd";
+      # ls = "eza --icons";
+      # ll = "eza -l --icons --git -a";
+      # cat = "bat";
+      # grep = "rg";
+      # find = "fd";
       
       # Quick access to reload home-manager
       hm-switch = "nix run home-manager/master -- switch --flake .#liyan";

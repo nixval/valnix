@@ -7,7 +7,7 @@
     ./modules/home/fish.nix
     ./modules/home/fzf.nix
     # ./modules/home/git.nix
-    # ./modules/home/nvf.nix
+    ./modules/home/nvf
     ./modules/home/starship.nix
     ./modules/home/tmux.nix
     ./modules/home/yazi.nix
