@@ -3,7 +3,7 @@
 {
   # -- Modular Imports --
   imports = [
-    ./home/cli/bat.nix
+    ./home/cli/packages.nix
     ./home/cli/fish.nix
     ./home/cli/fzf.nix
     ./home/cli/starship.nix

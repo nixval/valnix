@@ -20,8 +20,10 @@
     # Keeps TTY safe by avoiding GUI commands here
     interactiveShellInit = ''
       set fish_greeting # Disable greeting
-      
-      # Keybindings or other interactive-only logic
+      bind \cc cancel-commandline
+  
+      # Optional: Keep other bindings standard
+      set -g fish_key_bindings fish_default_key_bindings
     '';
 
     # Plugins can be added here if needed in the future
