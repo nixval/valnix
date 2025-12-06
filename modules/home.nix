@@ -3,34 +3,23 @@
 {
   # -- Modular Imports --
   imports = [
+    ./home/base.nix
     ./home/cli/packages.nix
     ./home/cli/fish.nix
     ./home/cli/fzf.nix
     ./home/cli/starship.nix
     ./home/cli/tmux.nix
     ./home/cli/yazi.nix
-    # ./home/nvf
-    ./home/nvim-cats/default.nix
+    ./home/nvf
+    # ./home/nvim-cats/default.nix
   ];
 
   # -- User Metadata --
   home.username = "liyan";
   home.homeDirectory = "/home/liyan";
 
-  # -- General Packages --
-  # Packages that don't need specific configuration modules go here
-  home.packages = with pkgs; [
-    ripgrep
-    eza
-    jq
-    fd
-    tldr
-    # fastfetch # Optional: System info tool often used with Hyprland
-  ];
-  # nixCats = {
-  #   enable = true;
-  #   packageNames = [ "nixCats" ];
-  # };
+  programs.man.generateCaches = false;
+  fonts.fontconfig.enable = true;
   # ---------------------------------------------------------------------------
   # FLATPAK CONFIGURATION
   # ---------------------------------------------------------------------------
