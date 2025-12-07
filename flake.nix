@@ -52,15 +52,15 @@
 
       # Home Manager Configuration Entry
       homeConfigurations = {
-        "liyan" = home-manager.lib.homeManagerConfiguration {
+        "nixval" = home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
 
           # Pass inputs to modules for direct flake usage
           extraSpecialArgs = {
             inherit inputs;
-            username = "liyan";
+            username = "nixval";
             # Assuming 'arch' as hostname, adjustable in home.nix if needed
-            hostname = "arch"; 
+            hostname = "Arch"; 
           };
 
           modules = [

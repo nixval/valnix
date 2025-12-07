@@ -5,9 +5,6 @@
     enable = true;
     enableFishIntegration = true;
   };
-  # home.sessionPath = [
-  #   "${config.home.homeDirectory}/.cache/.bun/bin"
-  # ];
   programs.fish = {
     enable = true;
 
@@ -28,9 +25,9 @@
     # Keeps TTY safe by avoiding GUI commands here
     interactiveShellInit = ''
       set fish_greeting # Disable greeting
-      bind \cc cancel-commandline
+      # bind \cc cancel-commandline
       # Optional: Keep other bindings standard
-      set -g fish_key_bindings fish_default_key_bindings
+      # set -g fish_key_bindings fish_default_key_bindings
       fish_add_path --path ${config.home.homeDirectory}/.cache/.bun/bin
     '';
 

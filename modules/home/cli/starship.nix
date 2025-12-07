@@ -6,23 +6,20 @@
     enableFishIntegration = true;
     settings = {
       "$schema" = "https://starship.rs/config-schema.json";
-      add_newline = true;
+      add_newline = false;
       command_timeout = 3000;
+      right_format = lib.concatStrings [
+        "$cmd_duration"
+        "$time"
+      ];
       format = lib.concatStrings [
+        "$linebreak"
         "$username"
         "$directory"
         "$git_branch"
         "$git_state"
         "$git_metrics"
         "$git_status"
-        "$line_break"
-        "$nix_shell"
-        "$os"
-        "$character"
-      ];
-
-      right_format = lib.concatStrings [
-        "$cmd_duration"
         "$package"
         "$c"
         "$dart"
@@ -50,8 +47,12 @@
         "$docker_context"
         "$conda"
         "$aws"
-        "$time"
+        "$line_break"
+        "$nix_shell"
+        "$os"
+        "$character"
       ];
+
 
       # ------------------------------------------------------------------------------
       # MODULES
@@ -59,7 +60,7 @@
 
       os = {
         disabled = false;
-        style = "bold fg:blue";
+        style = "bold fg:yellow";
         format = "[$symbol]($style)";
         symbols = {
           Alpaquita = " ";
@@ -128,11 +129,12 @@
       };
 
       directory = {
+        home_symbol = "  ";
         read_only = "  ";
         style = "bg:green fg:black bold";
         truncation_length = 3;
         truncation_symbol = "…/";
-        format = "[](bold fg:green)[󰉋 $path]($style)[](bold fg:green) ";
+        format = "[](bold fg:green)[$path]($style)[](bold fg:green) ";
         substitutions = {
           "Desktop" = "  ";
           "Documents" = "  ";
@@ -150,7 +152,7 @@
         format = "[](bold fg:purple)[$symbol $branch(:$remote_branch)]($style)[](bold fg:purple) ";
       };
 
-git_status = {
+      git_status = {
         style = "bold";
         format = "([ \\[ $all_status$ahead_behind \\] ]($style) )";
         

@@ -5,6 +5,7 @@
   imports = [
     ./home/base.nix
     ./home/cli/packages.nix
+    ./home/fastfetch.nix
     ./home/cli/fish.nix
     ./home/cli/fzf.nix
     ./home/cli/starship.nix
@@ -15,8 +16,8 @@
   ];
 
   # -- User Metadata --
-  home.username = "liyan";
-  home.homeDirectory = "/home/liyan";
+  home.username = "nixval";
+  home.homeDirectory = "/home/nixval";
 
   programs.man.generateCaches = false;
   fonts.fontconfig.enable = true;
@@ -37,10 +38,10 @@
     # List of Flatpaks to install
     # Format: "App ID"
     packages = [
-      "com.spotify.Client"
-      "com.discordapp.Discord"
-      "org.telegram.desktop"
-      "com.obsproject.Studio" # If you prefer OBS via Flatpak
+#     "com.spotify.Client"
+#     "com.discordapp.Discord"
+#     "org.telegram.desktop"
+#      "com.obsproject.Studio" # If you prefer OBS via Flatpak
     ];
 
     # Update policy
