@@ -2,6 +2,7 @@
 
 {
   home.packages = (with pkgs; [
+    # hyprland-qtutils
     nh
     ripgrep
     eza

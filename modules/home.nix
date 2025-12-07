@@ -11,7 +11,7 @@
     ./home/cli/tmux.nix
     ./home/cli/yazi.nix
     ./home/nvf
-    # ./home/nvim-cats/default.nix
+
   ];
 
   # -- User Metadata --

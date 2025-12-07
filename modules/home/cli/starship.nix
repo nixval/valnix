@@ -4,20 +4,10 @@
   programs.starship = {
     enable = true;
     enableFishIntegration = true;
-
-    # Opsi ini memastikan starship dijalankan di sesi interaktif
-    # Tanpa ini, kadang fish tidak memuat promptnya
-    
     settings = {
       "$schema" = "https://starship.rs/config-schema.json";
       add_newline = true;
       command_timeout = 3000;
-
-      # ------------------------------------------------------------------------------
-      # LAYOUT DEFINITIONS
-      # ------------------------------------------------------------------------------
-      
-      # Perhatikan penggunaan '' ... '' untuk multi-line string di Nix
       format = lib.concatStrings [
         "$username"
         "$directory"
