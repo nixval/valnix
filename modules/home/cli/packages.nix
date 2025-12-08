@@ -20,6 +20,8 @@
     unzip
     unrar
     p7zip
+    wallust
+    quickshell
 
     # -- Networking & Internet --
     wget

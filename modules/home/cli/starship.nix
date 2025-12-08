@@ -6,7 +6,7 @@
     enableFishIntegration = true;
     settings = {
       "$schema" = "https://starship.rs/config-schema.json";
-      add_newline = false;
+      add_newline = true;
       command_timeout = 3000;
       right_format = lib.concatStrings [
         "$cmd_duration"

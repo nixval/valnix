@@ -5,7 +5,7 @@
   imports = [
     ./home/base.nix
     ./home/cli/packages.nix
-    ./home/fastfetch.nix
+    ./home/cli/fastfetch.nix
     ./home/cli/fish.nix
     ./home/cli/fzf.nix
     ./home/cli/starship.nix
@@ -38,7 +38,7 @@
     # List of Flatpaks to install
     # Format: "App ID"
     packages = [
-#     "com.spotify.Client"
+    "com.spotify.Client"
 #     "com.discordapp.Discord"
 #     "org.telegram.desktop"
 #      "com.obsproject.Studio" # If you prefer OBS via Flatpak
