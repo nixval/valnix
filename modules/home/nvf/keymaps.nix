@@ -1,29 +1,38 @@
-# modules/editors/neovim/keymaps.nix
 { ... }:
 
 {
   programs.nvf.settings = {
     # ----------------------------------------------------
-    # Keymaps
+    # KEYMAPS
     # ----------------------------------------------------
     vim.keymaps = [
-      # Telescope
+      # --- Telescope ---
       { mode = "n"; key = "<leader>ff"; action = "<cmd>Telescope find_files<cr>"; desc = "Find Files"; }
       { mode = "n"; key = "<leader>fg"; action = "<cmd>Telescope live_grep<cr>"; desc = "Live Grep"; }
       { mode = "n"; key = "<leader>fb"; action = "<cmd>Telescope buffers<cr>"; desc = "Find Buffers"; }
       
-      # Neo-tree
-      { mode = "n"; key = "<leader>e"; action = "<cmd>Neotree toggle<cr>"; desc = "Toggle File Tree"; }
+      # --- Neo-tree (Sidebar) ---
+      # Force toggle on the left side
+      { mode = "n"; key = "<leader>e"; action = "<cmd>Neotree toggle left<cr>"; desc = "Explorer"; }
 
-      # Terminal (BARU)
-      { mode = "n"; key = "<leader>ft"; action = "<cmd>ToggleTerm direction=float<cr>"; desc = "Toggle Float Term"; }
-      { mode = "n"; key = "<leader>ht"; action = "<cmd>ToggleTerm direction=horizontal<cr>"; desc = "Toggle Horiz Term"; }
+      # --- Window Navigation (Ctrl + h/j/k/l) ---
+      # Navigate splits like a window manager
+      { mode = "n"; key = "<C-h>"; action = "<C-w>h"; desc = "Window Left"; }
+      { mode = "n"; key = "<C-l>"; action = "<C-w>l"; desc = "Window Right"; }
+      { mode = "n"; key = "<C-j>"; action = "<C-w>j"; desc = "Window Down"; }
+      { mode = "n"; key = "<C-k>"; action = "<C-w>k"; desc = "Window Up"; }
+
+      # --- Buffer Management ---
+      # Close current buffer comfortably
+      { mode = "n"; key = "<leader>x"; action = "<cmd>bdelete<cr>"; desc = "Close Buffer"; }
       
-      # Keymap <leader>gg (lazygit) diaktifkan oleh modul terminal
+      # --- Terminal ---
+      { mode = "n"; key = "<leader>tf"; action = "<cmd>ToggleTerm direction=float<cr>"; desc = "Float Term"; }
+      { mode = "n"; key = "<leader>th"; action = "<cmd>ToggleTerm direction=horizontal<cr>"; desc = "Horizontal Term"; }
     ];
 
     # ----------------------------------------------------
-    # Autocommands
+    # AUTOCOMMANDS
     # ----------------------------------------------------
     vim.augroups = [ { name = "UserSetup"; } ];
     vim.autocmds = [
@@ -31,7 +40,7 @@
         event = [ "FileType" ];
         pattern = [ "markdown" ];
         group = "UserSetup";
-        desc = "Set spellcheck for Markdown";
+        desc = "Enable spellcheck for Markdown";
         command = "setlocal spell";
       }
       {

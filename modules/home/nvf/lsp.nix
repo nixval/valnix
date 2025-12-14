@@ -7,6 +7,8 @@
     # Language Server Protocol (LSP)
     # ----------------------------------------------------
     vim.lsp.servers.astro.enable = true;
+    vim.lsp.servers.bashls.enable = true; 
+    vim.lsp.servers.yamlls.enable = true;
 
     # ----------------------------------------------------
     # Formatter (Conform)
@@ -14,7 +16,6 @@
     vim.formatter.conform-nvim = {
       enable = true;
       setupOpts.formatters_by_ft = {
-        # Web
         javascript = [ "prettier" ];
         typescript = [ "prettier" ];
         javascriptreact = [ "prettier" ];
@@ -23,11 +24,20 @@
         css = [ "prettier" ];
         html = [ "prettier" ];
         markdown = [ "prettier" ];
+        json = [ "prettier" ];
+        jsonc = [ "prettier" ];
+        yaml = [ "prettier" ]; 
         
-        # Lainnya
         lua = [ "stylua" ];
         nix = [ "nixpkgs-fmt" ];
-      };
+        
+        sh = [ "shfmt" ];
+        bash = [ "shfmt" ];
+        zsh = [ "shfmt" ];
+        
+        toml = [ "taplo" ]; 
+        rust = [ "rustfmt" ];
+        };
     };
 
     # ----------------------------------------------------

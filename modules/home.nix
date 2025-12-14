@@ -6,9 +6,9 @@
     ./home/base.nix
     ./home/cli/packages.nix
     ./home/cli/fastfetch.nix
-    ./home/cli/fish.nix
+    # ./home/cli/fish.nix
     ./home/cli/fzf.nix
-    ./home/cli/starship.nix
+    # ./home/cli/starship.nix
     ./home/cli/tmux.nix
     ./home/cli/yazi.nix
     ./home/nvf
@@ -21,13 +21,9 @@
 
   programs.man.generateCaches = false;
   fonts.fontconfig.enable = true;
-  # ---------------------------------------------------------------------------
-  # FLATPAK CONFIGURATION
-  # ---------------------------------------------------------------------------
   services.flatpak = {
     enable = true;
    
-    # Automatically add Flathub repo
     remotes = [
       {
         name = "flathub";

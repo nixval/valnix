@@ -1,0 +1,491 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+core.nix
+debugger.nix
+default.nix
+keymaps.nix
+lsp.nix
+plugins.nix
+session.nix
+terminal.nix
+ui.nix
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="core.nix">
+{ lib, ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # BASIC OPTIONS
+    # ----------------------------------------------------
+    vim.options = {
+      shiftwidth = 2;
+      tabstop = 2;
+      expandtab = true;
+      clipboard = "unnamedplus";
+      splitbelow = true;
+      splitright = true;
+      wrap = false;
+      undofile = true;
+      undodir = lib.generators.mkLuaInline "vim.fn.stdpath('state') .. '/undo'";
+      
+      # UX Improvements
+      scrolloff = 8;
+      sidescrolloff = 8;
+    };
+    vim.lineNumberMode = "relNumber";
+
+    # ----------------------------------------------------
+    # GIT INTEGRATION
+    # ----------------------------------------------------
+    vim.git.gitsigns.enable = true;
+
+    # ----------------------------------------------------
+    # TREESITTER
+    # ----------------------------------------------------
+    vim.treesitter.enable = true;
+    vim.languages = {
+      nix.enable = true;
+      lua.enable = true;
+      ts.enable = true;
+      go.enable = true;
+      astro.treesitter.enable = true;
+      html.treesitter.enable = true;
+      css.treesitter.enable = true;
+      markdown.treesitter.enable = true;
+      bash.treesitter.enable = true;
+    };
+
+    # ----------------------------------------------------
+    # AUTOCOMPLETE & SNIPPETS
+    # ----------------------------------------------------
+    vim.autocomplete.nvim-cmp = {
+      enable = true;
+      # ERROR FIX: 'formatOnPopup' does not exist.
+      # We enable lspkind below to handle icons instead.
+    };
+
+    # Enable LSPKind for icons in the popup menu
+    vim.lsp.lspkind.enable = true;
+    
+    # ----------------------------------------------------
+    # CODING UTILITIES
+    # ----------------------------------------------------
+    vim.autopairs.nvim-autopairs.enable = true;
+    vim.comments.comment-nvim.enable = true;
+  };
+}
+</file>
+
+<file path="debugger.nix">
+{ pkgs, inputs, ... }:
+
+let
+  dag = inputs.nvf.lib.nvim.dag;
+in
+{
+  programs.nvf.settings = {
+    vim.debugger.nvim-dap.enable = true;
+    vim.debugger.nvim-dap.ui.enable = true;
+    vim.languages.go.dap.enable = true;
+
+    vim.luaConfigRC.dapNodeSetup = dag.entryAfter [ "pluginConfigs" ] ''
+      require("dap-vscode-js").setup({
+        debugger_path = "${pkgs.vscode-js-debug}", 
+        adapters = { 'pwa-node' }, 
+      })
+    '';
+  };
+}
+</file>
+
+<file path="default.nix">
+{ inputs, pkgs, lib, ... }:
+
+{
+  imports = [
+    inputs.nvf.homeManagerModules.default
+    ./core.nix
+    ./lsp.nix
+    ./plugins.nix
+    ./ui.nix
+    ./keymaps.nix
+    ./terminal.nix
+    ./session.nix
+    ./debugger.nix
+  ];
+
+  # 1. Install external tools required by formatters/linters
+  home.packages = with pkgs; [
+    # --- Dependencies Wajib (Telescope) ---
+    ripgrep 
+    fd
+    wakatime-cli
+
+    # --- Formatters & Linters (LENGKAP) ---
+    nixfmt-classic        # Nix
+    stylua                # Lua
+    nodePackages.prettier # Web (JS/TS/HTML/CSS/YAML/JSON)
+    eslint_d              # JS/TS Linter
+    
+    # Tambahan Baru:
+    shfmt                 # Shell / Bash / Zsh (Wajib buat Linux user!)
+    taplo                 # TOML (Config umum Rust/Cargo)
+    rustfmt               # Rust
+    yaml-language-server  # YAML (Opsional, buat linter)
+
+    # --- Build Dependencies ---
+    nodejs                
+    tree-sitter           
+    gcc                   
+  ];
+
+  programs.nvf = {
+    enable = true;
+    enableManpages = true;
+    settings = {};
+    # plugins = {
+    #   wakatime.enable = true;
+    # };
+  };
+}
+</file>
+
+<file path="keymaps.nix">
+{ ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # KEYMAPS
+    # ----------------------------------------------------
+    vim.keymaps = [
+      # --- Telescope ---
+      { mode = "n"; key = "<leader>ff"; action = "<cmd>Telescope find_files<cr>"; desc = "Find Files"; }
+      { mode = "n"; key = "<leader>fg"; action = "<cmd>Telescope live_grep<cr>"; desc = "Live Grep"; }
+      { mode = "n"; key = "<leader>fb"; action = "<cmd>Telescope buffers<cr>"; desc = "Find Buffers"; }
+      
+      # --- Neo-tree (Sidebar) ---
+      # Force toggle on the left side
+      { mode = "n"; key = "<leader>e"; action = "<cmd>Neotree toggle left<cr>"; desc = "Explorer"; }
+
+      # --- Window Navigation (Ctrl + h/j/k/l) ---
+      # Navigate splits like a window manager
+      { mode = "n"; key = "<C-h>"; action = "<C-w>h"; desc = "Window Left"; }
+      { mode = "n"; key = "<C-l>"; action = "<C-w>l"; desc = "Window Right"; }
+      { mode = "n"; key = "<C-j>"; action = "<C-w>j"; desc = "Window Down"; }
+      { mode = "n"; key = "<C-k>"; action = "<C-w>k"; desc = "Window Up"; }
+
+      # --- Buffer Management ---
+      # Close current buffer comfortably
+      { mode = "n"; key = "<leader>x"; action = "<cmd>bdelete<cr>"; desc = "Close Buffer"; }
+      
+      # --- Terminal ---
+      { mode = "n"; key = "<leader>tf"; action = "<cmd>ToggleTerm direction=float<cr>"; desc = "Float Term"; }
+      { mode = "n"; key = "<leader>th"; action = "<cmd>ToggleTerm direction=horizontal<cr>"; desc = "Horizontal Term"; }
+    ];
+
+    # ----------------------------------------------------
+    # AUTOCOMMANDS
+    # ----------------------------------------------------
+    vim.augroups = [ { name = "UserSetup"; } ];
+    vim.autocmds = [
+      {
+        event = [ "FileType" ];
+        pattern = [ "markdown" ];
+        group = "UserSetup";
+        desc = "Enable spellcheck for Markdown";
+        command = "setlocal spell";
+      }
+      {
+        event = [ "TextYankPost" ];
+        pattern = [ "*" ];
+        group = "UserSetup";
+        desc = "Highlight on yank";
+        command = "lua vim.highlight.on_yank({higroup = 'IncSearch', timeout = 300})";
+      }
+    ];
+  };
+}
+</file>
+
+<file path="lsp.nix">
+# modules/editors/neovim/lsp.nix
+{ ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # Language Server Protocol (LSP)
+    # ----------------------------------------------------
+    vim.lsp.servers.astro.enable = true;
+    vim.lsp.servers.bashls.enable = true; 
+    vim.lsp.servers.yamlls.enable = true;
+
+    # ----------------------------------------------------
+    # Formatter (Conform)
+    # ----------------------------------------------------
+    vim.formatter.conform-nvim = {
+      enable = true;
+      setupOpts.formatters_by_ft = {
+        javascript = [ "prettier" ];
+        typescript = [ "prettier" ];
+        javascriptreact = [ "prettier" ];
+        typescriptreact = [ "prettier" ];
+        astro = [ "prettier" ];
+        css = [ "prettier" ];
+        html = [ "prettier" ];
+        markdown = [ "prettier" ];
+        json = [ "prettier" ];
+        jsonc = [ "prettier" ];
+        yaml = [ "prettier" ]; 
+        
+        lua = [ "stylua" ];
+        nix = [ "nixpkgs-fmt" ];
+        
+        sh = [ "shfmt" ];
+        bash = [ "shfmt" ];
+        zsh = [ "shfmt" ];
+        
+        toml = [ "taplo" ]; 
+        rust = [ "rustfmt" ];
+        };
+    };
+
+    # ----------------------------------------------------
+    # Linter (nvim-lint)
+    # ----------------------------------------------------
+    vim.diagnostics.nvim-lint = {
+      enable = true;
+      linters_by_ft = {
+        javascript = [ "eslint" ];
+        typescript = [ "eslint" ];
+        javascriptreact = [ "eslint" ];
+        typescriptreact = [ "eslint" ];
+      };
+    };
+  };
+}
+</file>
+
+<file path="plugins.nix">
+{ inputs, pkgs, ... }:
+
+let
+  dag = inputs.nvf.lib.nvim.dag;
+in
+{
+  programs.nvf.settings = {
+    vim.startPlugins = with pkgs.vimPlugins; [
+      plenary-nvim
+      mini-nvim
+      telescope-nvim
+      which-key-nvim
+      nvim-dap-vscode-js
+    ];
+
+    vim.luaConfigRC = {
+      myCustomSettings = dag.entryAfter [ "pluginConfigs" ] ''
+        vim.g.my_global_setting = true
+        require('telescope').setup{}
+        require('which-key').setup{}
+      '';
+    };
+    plugins.wakatime = {
+      enable = true;
+    };
+  };
+}
+</file>
+
+<file path="session.nix">
+# modules/editors/neovim/session.nix
+{ ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # Session Management
+    # ----------------------------------------------------
+    vim.session.nvim-session-manager = {
+      enable = true;
+      
+      # Otomatis simpan sesi terakhir saat keluar
+      setupOpts.autosave_last_session = true;
+      
+      # Otomatis muat sesi terakhir saat nvim dimulai
+      # (Ini adalah "persistence" yang Anda inginkan)
+      setupOpts.autoload_mode = "LastSession";
+    };
+  };
+}
+</file>
+
+<file path="terminal.nix">
+# modules/editors/neovim/terminal.nix
+{ ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # Terminal (ToggleTerm)
+    # ----------------------------------------------------
+    vim.terminal.toggleterm = {
+      enable = true;
+      
+      # Aktifkan integrasi LazyGit (keymap <leader>gg)
+      lazygit.enable = true;
+
+      # Atur terminal default agar 'float' (melayang)
+      setupOpts = {
+        direction = "float";
+      };
+    };
+  };
+}
+</file>
+
+<file path="ui.nix">
+{ ... }:
+
+{
+  programs.nvf.settings = {
+    # ----------------------------------------------------
+    # THEME & ICONS
+    # ----------------------------------------------------
+    vim.theme = {
+      enable = true;
+      name = "catppuccin";
+      style = "mocha";
+      transparent = true; 
+    };
+    vim.visuals.nvim-web-devicons.enable = true;
+
+    # ----------------------------------------------------
+    # MODERN UI COMPONENTS (Noice & Notify)
+    # Replaces the standard cmdline with a sleek popup
+    # ----------------------------------------------------
+    vim.ui.noice.enable = true;
+    vim.notify.nvim-notify.enable = true;
+
+    # ----------------------------------------------------
+    # STATUSLINE (Lualine)
+    # ----------------------------------------------------
+    vim.statusline.lualine = {
+      enable = true;
+      theme = "catppuccin";
+      # Aesthetics: Separators for a "pill" look
+      componentSeparator = { left = "|"; right = "|"; };
+      sectionSeparator = { left = ""; right = ""; };
+    };
+
+    # ----------------------------------------------------
+    # TABLINE (Bufferline)
+    # ----------------------------------------------------
+    vim.tabline.nvimBufferline = {
+      enable = true;
+      mappings = {
+        cycleNext = "<Tab>";   
+        cyclePrevious = "<S-Tab>"; 
+      };
+    };
+
+    # ----------------------------------------------------
+    # FILE TREE (Neo-tree) - Refined Sidebar
+    # ----------------------------------------------------
+    vim.filetree.neo-tree = {
+      enable = true;
+      setupOpts = {
+        close_if_last_window = true; # Close nvim if only the tree is left
+        window = {
+          position = "left";
+          width = 30; # Fixed comfortable width
+        };
+        filesystem = {
+          follow_current_file = { enabled = true; }; # Scroll to the active file
+          filtered_items = {
+            visible = true; 
+            hide_dotfiles = false;
+            hide_gitignored = true;
+          };
+        };
+        # Enhanced Git status symbols for the tree
+        default_component_configs = {
+          git_status = {
+            symbols = {
+              added = "✚";
+              modified = "";
+              deleted = "✖";
+              renamed = "󰁕";
+              untracked = "";
+              ignored = "";
+              unstaged = "󰄱";
+              staged = "";
+              conflict = "";
+            };
+          };
+        };
+      };
+    };
+
+    # ----------------------------------------------------
+    # DASHBOARD & INDENT GUIDES
+    # ----------------------------------------------------
+    vim.dashboard.alpha.enable = true;
+    
+    # Visual indentation guides with scope highlighting
+    vim.visuals.indent-blankline = {
+      enable = true;
+      setupOpts = {
+        scope = { enabled = true; };
+      };
+    };
+  };
+}
+</file>
+
+</files>

@@ -12,22 +12,38 @@
     ./session.nix
     ./debugger.nix
   ];
+
   # 1. Install external tools required by formatters/linters
   home.packages = with pkgs; [
-    # Formatters & Linters
+    # --- Dependencies Wajib (Telescope) ---
+    ripgrep 
+    fd
+    wakatime-cli
+
+    # --- Formatters & Linters (LENGKAP) ---
     nixfmt-classic        # Nix
     stylua                # Lua
-    nodePackages.prettier # Web (JS/TS/HTML/CSS)
-    eslint_d              # JS/TS Linter (faster than plain eslint)
+    nodePackages.prettier # Web (JS/TS/HTML/CSS/YAML/JSON)
+    eslint_d              # JS/TS Linter
+    
+    # Tambahan Baru:
+    shfmt                 # Shell / Bash / Zsh (Wajib buat Linux user!)
+    taplo                 # TOML (Config umum Rust/Cargo)
+    rustfmt               # Rust
+    yaml-language-server  # YAML (Opsional, buat linter)
 
-    # Treesitter dependencies (to clear checkhealth warnings)
-    nodejs                # Required by some parsers/LSPs
-    tree-sitter           # Required for manual grammar installs
-    gcc                   # Required for compiling parsers
+    # --- Build Dependencies ---
+    nodejs                
+    tree-sitter           
+    gcc                   
   ];
+
   programs.nvf = {
     enable = true;
     enableManpages = true;
     settings = {};
+    # plugins = {
+    #   wakatime.enable = true;
+    # };
   };
 }
